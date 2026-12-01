@@ -26,8 +26,8 @@ import static com.pedropathing.ivy.commands.Commands.*;
 
 import com.pedropathing.paths.Path;
 
-@Autonomous(name = "RedFront")
-public class RedFront extends OpMode {
+@Autonomous(name = "BlueBack")
+public class BlueBack extends OpMode {
 
     private Follower follower;
     Intake intake = new Intake();
@@ -38,21 +38,20 @@ public class RedFront extends OpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     // POSES - COORDENADAS
-    private final Pose startPose = poseFactory.of(61, 132, 270);
-    private final Pose collectflowerpose = poseFactory.of(44, 110, 90);
-    private final Pose collectflowerinpose = poseFactory.of(44, 123, 90);
-
-    private final Pose controlpose = poseFactory.of(42, 81, 90);
-    private final Pose scoreflowerpose = poseFactory.of(61, 132, 270);
-
-    private final Pose parkPose = poseFactory.of(17, 110.2678, 270);
+    // POSES - COORDENADAS
+    private final Pose startPose = poseFactory.of(82.7399, 9.5, 90);
+    private final Pose collectflowerpose = poseFactory.of(99.5, 31.5, 270);
+    private final Pose collectflowerinpose = poseFactory.of(99.5, 14, 270);//y was 16
+    private final Pose controlpose = poseFactory.of(99.5, 60.5, 270);
+    private final Pose scoreflowerpose = poseFactory.of(80.5, 9.5, 90);
+    private final Pose parkPose = poseFactory.of(124.5, 27.2322, 270);
 
     // PATHS
 
     private Path startToScore() {
         return curve(startPose,controlpose,collectflowerpose)
                 .linear(startPose, collectflowerpose)
-              ;
+                ;
     }
     private Path scoreflowerinpath(){
         return line (collectflowerpose,collectflowerinpose)
@@ -65,8 +64,8 @@ public class RedFront extends OpMode {
 
 
     private Path scoreflowerpath() {
-       return curve(collectflowerpose,controlpose, scoreflowerpose)
-             .linear(collectflowerpose, scoreflowerpose);}
+        return curve(collectflowerpose,controlpose, scoreflowerpose)
+                .linear(collectflowerpose, scoreflowerpose);}
     // .with(
     //          Constants.foresightConfig.maxDecelerationScale.at(0.1),
     //         Constants.foresightConfig.brakeAggression.at(0.8)
@@ -109,7 +108,7 @@ public class RedFront extends OpMode {
 
 
 
-                 followTimeout(scoreflowerpath(), 4000),
+                followTimeout(scoreflowerpath(), 4000),
 
                 instant(() -> pollinator.pollinatorUp()),
                 instant(() -> intake.intakeShoot()),

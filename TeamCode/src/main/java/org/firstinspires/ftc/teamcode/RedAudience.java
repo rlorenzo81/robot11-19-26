@@ -48,7 +48,7 @@ public class Redtest extends OpMode {
     private final Pose collectflowerinpose = poseFactory.of(13.0779, 46.6927, -179.3789);//x was 15
     private final Pose scoreflowerpose = poseFactory.of(15.9437, 129.1437, 319);
     private final Pose controlpose2 = poseFactory.of(50.25, 42.87, 319);
-    private final Pose parkPose = poseFactory.of(17, 110.2678, 270);
+    private final Pose parkPose = poseFactory.of(17, 103.2678, 270);
 
     // PATHS
 
@@ -132,7 +132,7 @@ public class Redtest extends OpMode {
 
               //  followTimeout(collectFP(), 1000),
 
-                followTimeout(collectFP2(), 1000),
+                followTimeout(collectFP2(), 3000),
 
                 // Regresar al segundo SCORE
                 instant(() -> fly.setTargetRPM(2400)),

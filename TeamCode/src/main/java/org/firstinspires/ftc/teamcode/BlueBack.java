@@ -24,8 +24,8 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.commands.Commands.*;
 
-@Autonomous(name = "BlueAuto")
-public class BlueAuto extends OpMode {
+@Autonomous(name = "BlueAudience")
+public class BlueAudience extends OpMode {
 
     private Follower follower;
 
@@ -186,7 +186,7 @@ public class BlueAuto extends OpMode {
 
                 followTimeout(flowerinPath(), 1000),
 
-                waitMs(2000),
+                waitMs(2500),
 
                 instant(() -> fly.setTargetRPM(2400)),
 

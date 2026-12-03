@@ -26,8 +26,8 @@ import static com.pedropathing.ivy.commands.Commands.*;
 
 import com.pedropathing.paths.Path;
 
-@Autonomous(name = "RedFront")
-public class RedFront extends OpMode {
+@Autonomous(name = "RedBack")
+public class RedBack extends OpMode {
 
     private Follower follower;
     Intake intake = new Intake();

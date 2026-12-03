@@ -12,7 +12,6 @@ import org.firstinspires.ftc.teamcode.robotsystems.Pollinator;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
-import com.pedropathing.paths.Path;
 
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.ivy.Command;
@@ -22,113 +21,59 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.groups.Groups.race;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.*;
 
-@Autonomous(name = "BlueAudience")
-public class BlueAudience extends OpMode {
+import com.pedropathing.paths.Path;
+
+@Autonomous(name = "BlueBack")
+public class BlueBack extends OpMode {
 
     private Follower follower;
-
     Intake intake = new Intake();
     Flywheel2 fly = new Flywheel2();
+
     Pollinator pollinator = new Pollinator();
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    // =========================
-    // BLUE POSES
-    // REFLECTED ON Y AND X AXES
-    // =========================
+    // POSES - COORDENADAS
+    // POSES - COORDENADAS
+    private final Pose startPose = poseFactory.of(82.7399, 9.5, 90);
+    private final Pose collectflowerpose = poseFactory.of(99.5, 31.5, 270);
+    private final Pose collectflowerinpose = poseFactory.of(99.5, 14, 270);//y was 16
+    private final Pose controlpose = poseFactory.of(99.5, 60.5, 270);
+    private final Pose scoreflowerpose = poseFactory.of(80.5, 9.5, 90);
+    private final Pose parkPose = poseFactory.of(124.5, 27.2322, 270);
 
-    private final Pose startPose =
-            poseFactory.of(82.7399, 134.3996, 270);
-
-    private final Pose scorePose =
-            poseFactory.of(82.6184, 131.1046, 0);
-
-    private final Pose collectPose =
-            poseFactory.of(118, 134, 0);
-
-    private final Pose collectPF =
-            poseFactory.of(142, 134, 0);
-
-    private final Pose controlPose =
-            poseFactory.of(84.5215, 94.3679, 180);
-
-    private final Pose scoreAgainPose =
-            poseFactory.of(127.5894, 15.1386, 142.5);
-
-    private final Pose collectflowerpose =
-            poseFactory.of(111.0364, 97.0809, 0);
-
-    private final Pose collectflowerinpose =
-            poseFactory.of(130.9221, 97.3073, 0.6211);
-
-    private final Pose scoreflowerpose =
-            poseFactory.of(128.0563, 14.8563, 142.5);
-
-    private final Pose controlpose2 =
-            poseFactory.of(93.75, 101.13, 139);
-
-    private final Pose parkPose =
-            poseFactory.of(127, 48.7322, 90);
-
-    // =========================
     // PATHS
-    // =========================
 
     private Path startToScore() {
-        return line(startPose, scorePose)
-                .linear(startPose, scorePose);
+        return curve(startPose,controlpose,collectflowerpose)
+                .linear(startPose, collectflowerpose)
+                ;
     }
-
-    private Path collectPath() {
-        return line(scorePose, collectPose)
-                .linear(scorePose, collectPose);
-    }
-
-    private Path collectFP2() {
-        return line(collectPose, collectPF)
-                .linear(collectPose, collectPF)
+    private Path scoreflowerinpath(){
+        return line (collectflowerpose,collectflowerinpose)
+                .linear(collectflowerpose,collectflowerinpose)
                 .with(
-                        Constants.foresightConfig.maxPathSpeed.at(0.2),
-                        Constants.foresightConfig.maxDecelerationScale.at(0.03),
-                        Constants.foresightConfig.brakeAggression.at(0.8)
-                );
+                        Constants.foresightConfig.maxDecelerationScale.at(0.1),
+                        Constants.foresightConfig.brakeAggression.at(0.8));
+
     }
 
-    private Path scoreAgainPath() {
-        return curve(
-                collectPF,
-                controlPose,
-                scoreAgainPose
-        ).linear(collectPF, scoreAgainPose);
-    }
-
-    private Path flowerPath() {
-        return line(scoreAgainPose, collectflowerpose)
-                .linear(scoreAgainPose, collectflowerpose);
-    }
-
-    private Path flowerinPath() {
-        return line(collectflowerpose, collectflowerinpose)
-                .linear(collectflowerpose, collectflowerinpose)
-                .with(
-                        Constants.foresightConfig.maxDecelerationScale.at(0.05),
-                        Constants.foresightConfig.brakeAggression.at(0.8)
-                );
-    }
 
     private Path scoreflowerpath() {
-        return curve(
-                collectflowerinpose,
-                controlpose2,
-                scoreflowerpose
-        ).linear(collectflowerinpose, scoreflowerpose);
-    }
+        return curve(collectflowerpose,controlpose, scoreflowerpose)
+                .linear(collectflowerpose, scoreflowerpose);}
+    // .with(
+    //          Constants.foresightConfig.maxDecelerationScale.at(0.1),
+    //         Constants.foresightConfig.brakeAggression.at(0.8)
+    //   );
+    // }
 
     private Path park() {
-        return line(scoreflowerpose, parkPose)
+        return curve(scoreflowerpose,controlpose, parkPose)
                 .linear(scoreflowerpose, parkPose);
     }
 
@@ -143,68 +88,36 @@ public class BlueAudience extends OpMode {
         );
     }
 
-    // =========================
     // AUTONOMOUS ROUTINE
-    // =========================
 
     private Command autoRoutine() {
         return sequential(
 
-                // INITIAL SHOOT
                 instant(() -> fly.setTargetRPM(2325)),
-                waitMs(2500),
-
+                waitMs(10000), //3000
                 instant(() -> intake.intakeShoot()),
                 waitMs(1500),
 
-                // FIRST SCORE
-                followTimeout(startToScore(), 1000),
+                // Ir al primer SCORE
+                followTimeout(startToScore(), 5000),
 
                 instant(() -> intake.intakeDontShoot()),
-                instant(() -> fly.setTargetRPM(2500)),
-
-                // FIRST COLLECTION
-                followTimeout(collectPath(), 1000),
-
-                followTimeout(collectFP2(), 2300),
-
-                // SECOND SCORE
-                instant(() -> fly.setTargetRPM(2400)),
-
-                follow(follower, scoreAgainPath()),
-
-                waitMs(1250),
-
-                instant(() -> intake.intakeShoot()),
-                waitMs(1250),
-
-                // FLOWER COLLECTION
-                followTimeout(flowerPath(), 1000),
-
+                instant(() -> fly.setTargetRPM(2325)),
                 instant(() -> pollinator.pollinatorDown()),
-                instant(() -> intake.intakeDontShoot()),
+                followTimeout(scoreflowerinpath(), 1500),
 
-                followTimeout(flowerinPath(), 1000),
 
-                waitMs(2500),
 
-                instant(() -> fly.setTargetRPM(2400)),
-
-                // THIRD SCORE
-                follow(follower, scoreflowerpath()),
-
-                waitMs(1250),
-
-                instant(() -> intake.intakeShoot()),
-                waitMs(1250),
+                followTimeout(scoreflowerpath(), 4000),
 
                 instant(() -> pollinator.pollinatorUp()),
+                instant(() -> intake.intakeShoot()),
 
-                // PARK
-                instant(() -> intake.intakeDontShoot()),
+                waitMs(2000),
+                //instant(() -> pollinator.pollinatorDown()),
 
-                followTimeout(park(), 1000)
-        );
+
+                followTimeout(park(), 2000));
     }
 
     // =========================
@@ -213,11 +126,9 @@ public class BlueAudience extends OpMode {
 
     @Override
     public void init() {
-
         fly.init(hardwareMap);
         intake.init(hardwareMap);
         pollinator.init(hardwareMap);
-
         Scheduler.reset();
 
         follower = Constants.create(hardwareMap);
@@ -225,7 +136,7 @@ public class BlueAudience extends OpMode {
         follower.setPose(startPose);
         follower.update();
 
-        telemetry.addLine("Blue Autonomous Initialized");
+        telemetry.addLine("Autonomous Initialized");
         telemetry.update();
     }
 
@@ -245,7 +156,10 @@ public class BlueAudience extends OpMode {
     @Override
     public void loop() {
 
+        //fly.setTargetRPM(2325);//was2450
+
         follower.update();
+
         Scheduler.execute();
 
         telemetry.addData("X", follower.pose().x());

@@ -21,11 +21,11 @@ public class MecanumDriveV4 {
     private Telemetry telemetry;
 
     // ORIGINAL V3 ACCELERATION SETTINGS
-    public double forwardAcceleration = 0.30;
+    public double forwardAcceleration = 0.60; //was0.3
     public double strafeAcceleration = 0.40;
-    public double turnAcceleration = 0.20;
+    public double turnAcceleration = 0.20; //was0.2
     public double decelerationTime = 0.05;
-    public double reverseAcceleration = 0.35;
+    public double reverseAcceleration = 0.5; //was 0.35
     public double deadzone = 0.05;
 
     // ORIGINAL VOLTAGE SETTINGS

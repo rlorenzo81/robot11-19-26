@@ -6,12 +6,13 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.pedro.AutoPoseStorage;
 import org.firstinspires.ftc.teamcode.robotsystems.Flywheel2;
 import org.firstinspires.ftc.teamcode.robotsystems.Intake;
-import org.firstinspires.ftc.teamcode.robotsystems.MecanumDrive;
+import org.firstinspires.ftc.teamcode.robotsystems.MecanumDriveV4;
 import org.firstinspires.ftc.teamcode.robotsystems.Pollinator;
 
 @TeleOp(name = "Turret Tuner V4 - Hybrid Red")
 public class TurretTunerV4 extends OpMode {
-    private final MecanumDrive drive = new MecanumDrive();
+
+    private final MecanumDriveV4 drive = new MecanumDriveV4();
     private final Pollinator pollinator = new Pollinator();
     private final Intake intake = new Intake();
     private final Flywheel2 fly = new Flywheel2();
@@ -21,9 +22,13 @@ public class TurretTunerV4 extends OpMode {
     private Pose startingPose;
     private boolean manualMode = false;
 
-    // TEST-ONLY fallback for when you are NOT running autonomous first.
-    // Leave false in competitions; never guess where the robot starts.
-    private static final boolean USE_KNOWN_TEST_START = false;
+    // STARTING POSE SOURCE:
+    // false = use the measured ending pose saved by autonomous.
+    // true  = always use the manually entered test coordinates below.
+    // Leave false for competitions; never silently guess where the robot starts.
+    private static final boolean USE_TEST_POSE = false;
+
+    // MANUAL TEST STARTING POSITION (used only when USE_TEST_POSE is true).
     private static final double TEST_START_X = 57;
     private static final double TEST_START_Y = 9.6004;
     private static final double TEST_START_HEADING_DEG = 90;
@@ -40,28 +45,43 @@ public class TurretTunerV4 extends OpMode {
         pollinator.init(hardwareMap);
         turretReady = false;
 
-        startingPose = AutoPoseStorage.getPose();
-        if (startingPose == null && USE_KNOWN_TEST_START) {
+        // Choose the starting pose explicitly. A manual test pose overrides
+        // any previously saved autonomous pose only when selected.
+        if (USE_TEST_POSE) {
             startingPose = new Pose(TEST_START_X, TEST_START_Y,
                     Math.toRadians(TEST_START_HEADING_DEG));
+        } else {
+            startingPose = AutoPoseStorage.getPose();
         }
 
         if (startingPose != null
                 && Double.isFinite(startingPose.x())
                 && Double.isFinite(startingPose.y())
                 && Double.isFinite(startingPose.heading())) {
-            // PHYSICALLY POINT TURRET FORWARD BEFORE PRESSING INIT.
-            turret.init(hardwareMap, startingPose);
-            turretReady = true;
-            turret.selectAudienceCell();
+            // Manual test: turret must be physically forward at INIT.
+            // Autonomous transfer: restore the original zero, NOT current ticks.
+            if (USE_TEST_POSE || TurretZeroStorage.hasSavedZero()) {
+                turret.init(hardwareMap, startingPose, !USE_TEST_POSE);
+                turretReady = true;
+                turret.selectAudienceCell();
+            }
         }
-        telemetry.addData("Auto pose loaded", turretReady);
+
+        telemetry.addData("Pose source", USE_TEST_POSE ? "MANUAL TEST" : "AUTONOMOUS");
+        telemetry.addData("Starting pose loaded", startingPose != null);
+        telemetry.addData("Turret zero source", USE_TEST_POSE ? "NEW TEST ZERO" :
+                (TurretZeroStorage.hasSavedZero() ? "AUTONOMOUS ZERO" : "NOT AVAILABLE"));
         if (turretReady) {
             telemetry.addData("Start X", "%.2f", startingPose.x());
             telemetry.addData("Start Y", "%.2f", startingPose.y());
             telemetry.addData("Start heading", "%.1f", Math.toDegrees(startingPose.heading()));
+            telemetry.addData("Turret center encoder", turret.getCenterEncoderTicks());
+            telemetry.addData("Turret raw encoder", turret.getRawEncoderTicks());
+            telemetry.addData("Turret relative ticks", turret.getTurretTicks());
         } else {
-            telemetry.addLine("NO VALID AUTO POSE: TURRET DISABLED");
+            telemetry.addLine(USE_TEST_POSE
+                    ? "INVALID TEST POSE: TURRET DISABLED"
+                    : "MISSING AUTO POSE OR TURRET ZERO: TURRET DISABLED");
         }
         telemetry.addLine("GP1 X / B = Audience / Far");
         telemetry.addLine("GP1 BACK = Manual / Auto turret");

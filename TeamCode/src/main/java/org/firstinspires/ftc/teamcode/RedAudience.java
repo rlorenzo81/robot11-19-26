@@ -27,7 +27,7 @@ import static com.pedropathing.ivy.commands.Commands.*;
 import com.pedropathing.paths.Path;
 
 @Autonomous(name = "Reduto")
-public class Redtest extends OpMode {
+public class RedAudience extends OpMode {
 
     private Follower follower;
     Intake intake = new Intake();

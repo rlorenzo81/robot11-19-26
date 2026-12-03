@@ -17,20 +17,25 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 // Uses Pedro/Pinpoint for primary field aiming and optional Limelight correction.
 public class TurretTrackerV4 {
 
-    // COPY THESE SIX NUMBERS FROM YOUR WORKING TurretTrackerV3.
+    // Calibrated field coordinates and turret offsets from your V4.
     // Distances in Pedro field INCHES, not millimeters.
-    private static final double RED_AUDIENCE_X = Double.NaN;
-    private static final double RED_AUDIENCE_Y = Double.NaN;
-    private static final double RED_FAR_X = Double.NaN;
-    private static final double RED_FAR_Y = Double.NaN;
-    private static final double TURRET_FORWARD = Double.NaN;
-    private static final double TURRET_LEFT = Double.NaN;
+    private static final double RED_AUDIENCE_X = 60.75;
+    private static final double RED_AUDIENCE_Y = 52;
 
-    // Camera correction starts OFF. Verify camera angle/sign on blocks first.
+    // RED FAR CELL
+    private static final double RED_FAR_X = 60.75;
+    private static final double RED_FAR_Y = 89.5;
+    private static final double TURRET_FORWARD =
+            -0.5;
+
+    private static final double TURRET_LEFT =
+            0;
+
+    // Vision correction enabled; verify camera angle/sign during testing.
     // Camera must face straight ahead along the turret's zero direction.
-    // We only trust matched central tags 35+36 on the RED AUDIENCE CELL.
-    // Red Far vision correction is intentionally disabled until its geometry is verified.
-    public static boolean ENABLE_VISION_CORRECTION = false;
+    // Audience uses tags 34-37; Far uses tags 30-33.
+    // Any visible tag can estimate CELL center using measured horizontal offsets.
+    public static boolean ENABLE_VISION_CORRECTION = true;
     private static final String LIMELIGHT_NAME = "limelight"; // Change if needed.
     private static final int RED_PIPELINE = 1;
     private static final long MAX_FRAME_AGE_MS = 150;
@@ -46,8 +51,6 @@ public class TurretTrackerV4 {
     private static final double MOTOR_SIGN = 1.0; // Same convention as V3.
     private static final double POSITION_TOLERANCE_DEG = 0.5;
     private static final double MANUAL_POWER = 0.18;
-    private static final double MAX_POSE_JUMP_IN = 24.0;
-    private static final double MAX_HEADING_JUMP_DEG = 75.0;
 
     private double kP = 0.04;
     private double kFF = -0.003;
@@ -69,8 +72,6 @@ public class TurretTrackerV4 {
     private int centerTicks;
     private double targetX, targetY;
     private double robotX, robotY, headingDeg;
-    private double lastX, lastY, lastHeadingDeg;
-    private boolean havePreviousPose = false;
     private double desiredDeg, actualDeg, angleError, yawRate, motorPower;
     private double visionBiasDeg = 0.0;
     private double cameraTx = Double.NaN;
@@ -78,14 +79,31 @@ public class TurretTrackerV4 {
     private long lastCameraTimestamp = Long.MIN_VALUE;
     private boolean reachable = false;
 
+    // Default initialization for known-position tests: turret is physically forward.
     public void init(HardwareMap hardwareMap, Pose startingPose) {
+        init(hardwareMap, startingPose, false);
+    }
+
+    // restoreAutoZero=true for TeleOp after autonomous.
+    // This preserves the original 0-degree encoder reference even if the
+    // turret ended autonomous pointing sideways.
+    public void init(HardwareMap hardwareMap, Pose startingPose, boolean restoreAutoZero) {
         motor = hardwareMap.get(DcMotorEx.class, "turret");
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         motor.setPower(0);
 
-        // Turret MUST physically face forward when INIT is pressed.
-        centerTicks = motor.getCurrentPosition();
+        // Manual tests: establish a new center with turret facing forward.
+        // Auto -> TeleOp: reuse the center established during autonomous INIT.
+        if (restoreAutoZero) {
+            if (!TurretZeroStorage.hasSavedZero()) {
+                fault("No saved autonomous turret encoder zero");
+                return;
+            }
+            centerTicks = TurretZeroStorage.getSavedZero();
+        } else {
+            centerTicks = motor.getCurrentPosition();
+        }
         if (startingPose == null || !finite(startingPose.x(), startingPose.y(), startingPose.heading())) {
             fault("No valid starting pose");
             return;
@@ -110,6 +128,88 @@ public class TurretTrackerV4 {
         ready = true;
     }
 
+    // Autonomous initialization: the autonomous Follower already owns Pinpoint.
+    // Do not create a second localizer or reset its pose here.
+    public void initForAuto(HardwareMap hardwareMap) {
+        motor = hardwareMap.get(DcMotorEx.class, "turret");
+        motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        motor.setPower(0);
+
+        // Turret must physically face forward when autonomous INIT is pressed.
+        // Save this center for the TeleOp transition (do NOT reset encoder later).
+        TurretZeroStorage.clear();
+        centerTicks = motor.getCurrentPosition();
+        TurretZeroStorage.save(centerTicks);
+        localizer = null; // Autonomous supplies the pose via updateFromPose().
+        pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "Pinpoint");
+        selectAudienceCell();
+
+        try {
+            limelight = hardwareMap.get(Limelight3A.class, LIMELIGHT_NAME);
+            limelight.pipelineSwitch(RED_PIPELINE);
+            limelight.start();
+            cameraAvailable = true;
+        } catch (RuntimeException ex) {
+            cameraAvailable = false;
+            limelight = null;
+        }
+        ready = true;
+    }
+
+    // Use the current pose from the autonomous Pedro Follower.
+    // Call immediately after follower.update() each loop.
+    // manualStick is normally zero during autonomous.
+    public void updateFromPose(Pose pose, double manualStick) {
+        if (!ready || motor == null) return;
+        actualDeg = getTurretTicks() / TICKS_PER_DEGREE;
+        matchedTags = false;
+        cameraTx = Double.NaN;
+
+        if (mode == Mode.MANUAL) {
+            setSafePower(Range.clip(manualStick, -1, 1) * MANUAL_POWER);
+            return;
+        }
+
+        poseFault = false;
+        faultReason = "";
+        try {
+            if (pose == null || !finite(pose.x(), pose.y(), pose.heading())) {
+                fault("Invalid Pedro follower pose");
+                return;
+            }
+
+            robotX = pose.x();
+            robotY = pose.y();
+            headingDeg = Math.toDegrees(pose.heading());
+            // Follower already updated the Pinpoint hardware this loop.
+            yawRate = pinpoint.getHeadingVelocity(UnnormalizedAngleUnit.DEGREES);
+            if (!Double.isFinite(yawRate)) yawRate = 0;
+
+            if (!finite(targetX, targetY, TURRET_FORWARD, TURRET_LEFT)) {
+                fault("Enter all V4 target/turret offsets");
+                return;
+            }
+
+            double h = pose.heading();
+            double turretX = robotX + TURRET_FORWARD * Math.cos(h) - TURRET_LEFT * Math.sin(h);
+            double turretY = robotY + TURRET_FORWARD * Math.sin(h) + TURRET_LEFT * Math.cos(h);
+            double baseAngle = wrap(Math.toDegrees(Math.atan2(targetY - turretY, targetX - turretX) - h));
+
+            readVisionCorrection(Math.hypot(targetX - turretX, targetY - turretY));
+            desiredDeg = wrap(baseAngle + visionBiasDeg);
+            reachable = Math.abs(desiredDeg * TICKS_PER_DEGREE) <= MAX_TURRET_TICKS;
+            if (!reachable) { stopMotor(); return; }
+
+            angleError = wrap(desiredDeg - actualDeg);
+            double output = (Math.abs(angleError) < POSITION_TOLERANCE_DEG ? 0 : kP * angleError)
+                    + kFF * yawRate;
+            setSafePower(Range.clip(output * MOTOR_SIGN, -MAX_POWER, MAX_POWER));
+        } catch (RuntimeException ex) {
+            fault("Auto turret exception: " + ex.getClass().getSimpleName());
+        }
+    }
+
     public void selectAudienceCell() { selectCell(RedCell.AUDIENCE, RED_AUDIENCE_X, RED_AUDIENCE_Y); }
     public void selectFarCell() { selectCell(RedCell.FAR, RED_FAR_X, RED_FAR_Y); }
     private void selectCell(RedCell cell, double x, double y) {
@@ -121,7 +221,6 @@ public class TurretTrackerV4 {
     }
 
     public void setManualMode(boolean manual) {
-        if (!manual && poseFault) return; // Never auto-recover from an odometry fault.
         mode = manual ? Mode.MANUAL : Mode.AUTOMATIC;
         motorPower = 0;
         if (motor != null) motor.setPower(0);
@@ -140,33 +239,21 @@ public class TurretTrackerV4 {
             return;
         }
 
-        if (poseFault) { stopMotor(); return; }
+        // Faults apply only to the current update; valid readings resume tracking.
+        poseFault = false;
+        faultReason = "";
         try {
             localizer.update();
             Pose pose = localizer.pose();
             if (pose == null || !finite(pose.x(), pose.y(), pose.heading())) {
                 fault("Invalid Pinpoint pose"); return;
             }
-            if (pinpoint.getDeviceStatus() != GoBildaPinpointDriver.DeviceStatus.READY) {
-                fault("Pinpoint status: " + pinpoint.getDeviceStatus()); return;
-            }
             robotX = pose.x();
             robotY = pose.y();
             headingDeg = Math.toDegrees(pose.heading());
             yawRate = pinpoint.getHeadingVelocity(UnnormalizedAngleUnit.DEGREES);
-            if (!Double.isFinite(yawRate)) { fault("Invalid yaw rate"); return; }
-
-            if (havePreviousPose) {
-                double delta = Math.hypot(robotX - lastX, robotY - lastY);
-                double headingJump = Math.abs(wrap(headingDeg - lastHeadingDeg));
-                if (delta > MAX_POSE_JUMP_IN || headingJump > MAX_HEADING_JUMP_DEG) {
-                    fault("Implausible position/heading jump"); return;
-                }
-            }
-            lastX = robotX;
-            lastY = robotY;
-            lastHeadingDeg = headingDeg;
-            havePreviousPose = true;
+            // An invalid yaw rate only disables feedforward for this cycle.
+            if (!Double.isFinite(yawRate)) yawRate = 0;
 
             if (!finite(targetX, targetY, TURRET_FORWARD, TURRET_LEFT)) {
                 fault("Enter all V4 target/turret offsets"); return;
@@ -178,7 +265,7 @@ public class TurretTrackerV4 {
             double baseAngle = wrap(Math.toDegrees(Math.atan2(targetY - turretY, targetX - turretX) - h));
 
             // Only a NEW, recent frame from the correct CELL may alter our aim.
-            readVisionCorrection();
+            readVisionCorrection(Math.hypot(targetX - turretX, targetY - turretY));
             desiredDeg = wrap(baseAngle + visionBiasDeg);
             reachable = Math.abs(desiredDeg * TICKS_PER_DEGREE) <= MAX_TURRET_TICKS;
             if (!reachable) { stopMotor(); return; }
@@ -192,9 +279,12 @@ public class TurretTrackerV4 {
         }
     }
 
-    private void readVisionCorrection() {
-        // WARNING: only audience center pair geometry was checked.
-        if (!cameraAvailable || limelight == null || selectedCell != RedCell.AUDIENCE) return;
+    private void readVisionCorrection(double distanceInches) {
+        // Use only tags from the selected Red CELL:
+        // Audience: 34,35,36,37 / Far: 30,31,32,33.
+        // Physical offsets from CELL center, left to right:
+        // 165 mm left, 70 mm left, 70 mm right, 165 mm right.
+        if (!cameraAvailable || limelight == null) return;
         try {
             LLResult result = limelight.getLatestResult();
             if (result == null || !result.isValid() || result.getStaleness() > MAX_FRAME_AGE_MS) return;
@@ -202,27 +292,42 @@ public class TurretTrackerV4 {
             if (timestamp <= lastCameraTimestamp) return;
             lastCameraTimestamp = timestamp;
 
-            double tx35 = Double.NaN;
-            double tx36 = Double.NaN;
+            // Distance estimate from Pinpoint. This is an approximation,
+            // especially if the CELL is tilted or viewed at an angle.
+            if (!Double.isFinite(distanceInches) || distanceInches <= 0) return;
+            double distanceMm = distanceInches * 25.4;
+            int firstTag = selectedCell == RedCell.AUDIENCE ? 34 : 30;
+            double[] offsetsLeftMm = {165, 70, -70, -165};
+            double sumCenterTx = 0;
+            int count = 0;
+
             for (LLResultTypes.FiducialResult f : result.getFiducialResults()) {
-                if (f.getFiducialId() == 35) tx35 = f.getTargetXDegrees();
-                if (f.getFiducialId() == 36) tx36 = f.getTargetXDegrees();
+                int index = f.getFiducialId() - firstTag;
+                if (index < 0 || index >= 4) continue;
+                double tx = f.getTargetXDegrees();
+                if (!Double.isFinite(tx)) continue;
+
+                // Tag left of CELL center -> center lies to camera right.
+                // Convert its physical horizontal offset into an approximate
+                // angular offset using range to the CELL.
+                double offsetAngleDeg = Math.toDegrees(
+                        Math.atan2(offsetsLeftMm[index], distanceMm));
+                sumCenterTx += tx + offsetAngleDeg;
+                count++;
             }
-            if (!finite(tx35, tx36)) return;
-            if (Math.abs(tx35 - tx36) > MAX_PAIR_DISAGREEMENT_DEG) return;
-            cameraTx = (tx35 + tx36) / 2.0;
+
+            if (count == 0) return;
+            cameraTx = sumCenterTx / count;
             matchedTags = true;
             if (!ENABLE_VISION_CORRECTION || Math.abs(cameraTx) > MAX_ACCEPTED_TX_DEG) return;
 
-            // Limelight tx is positive to camera right. Our positive turret
-            // encoder angle is LEFT, so subtract tx to move toward the target.
-            // Keep an accumulated, capped correction rather than changing
-            // robot pose. This must be sign-tested before enabling!
+            // Keep the existing accumulated, capped vision correction.
+            // Positive Limelight tx means right; positive turret ticks mean left.
             visionBiasDeg = Range.clip(
                     visionBiasDeg - VISION_GAIN_PER_NEW_FRAME * cameraTx,
                     -MAX_VISION_BIAS_DEG, MAX_VISION_BIAS_DEG);
         } catch (RuntimeException ex) {
-            // Bad camera data must never crash primary tracking.
+            // Bad camera data never stops Pinpoint tracking.
             matchedTags = false;
         }
     }
@@ -239,6 +344,7 @@ public class TurretTrackerV4 {
         motor.setPower(requested);
     }
 
+    // Temporary fault: next automatic update can recover.
     private void fault(String reason) {
         poseFault = true;
         faultReason = reason;
@@ -270,6 +376,8 @@ public class TurretTrackerV4 {
     public double getkP() { return kP; }
     public double getkFF() { return kFF; }
     public int getTurretTicks() { return motor == null ? 0 : motor.getCurrentPosition() - centerTicks; }
+    public int getCenterEncoderTicks() { return centerTicks; }
+    public int getRawEncoderTicks() { return motor == null ? 0 : motor.getCurrentPosition(); }
     public double getRobotX() { return robotX; }
     public double getRobotY() { return robotY; }
     public double getRobotHeadingDegrees() { return headingDeg; }

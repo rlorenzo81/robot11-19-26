@@ -27,7 +27,8 @@ import org.firstinspires.ftc.teamcode.pedro.AutoPoseStorage;
 import com.pedropathing.paths.Path;
 
 @Autonomous(name = "RedAudienceTracking")
-public class RedAudienceTracking extends OpMode {
+public class
+RedAudienceTracking extends OpMode {
 
     private Follower follower;
     Intake intake = new Intake();
@@ -125,18 +126,20 @@ public class RedAudienceTracking extends OpMode {
                 instant(() -> intake.intakeDontShoot()),
                 instant(() -> fly.setTargetRPM(2500)),
 
+
                 // Ir a COLLECT
                 followTimeout(collectPath(), 1000),
 
               //  followTimeout(collectFP(), 1000),
 
                 followTimeout(collectFP2(), 3000),
+                instant(() -> turret.selectFarCell()),
 
                 // Regresar al segundo SCORE
-                instant(() -> fly.setTargetRPM(2400)),
+                instant(() -> fly.setTargetRPM(2500)),
 
               //  follow(follower, scoreAgainPath()),
-                followTimeout(scoreAgainPath(), 1000),
+                followTimeout(scoreAgainPath(), 6000),
                 // followTimeout(scoreAgainPath(), 1000),
                 // waitMs(2000),
                 waitMs(1250),
@@ -149,7 +152,7 @@ public class RedAudienceTracking extends OpMode {
 
                 followTimeout(flowerinPath(), 1000),
                 waitMs(2000),
-                instant(() -> fly.setTargetRPM(2400)),
+                instant(() -> fly.setTargetRPM(2500)),
 
                // follow(follower, scoreflowerpath()),
                 followTimeout(scoreflowerpath(), 1000),
@@ -185,7 +188,7 @@ public class RedAudienceTracking extends OpMode {
         // ADDED: Initialize only the turret and Limelight.
         // Pedro's existing follower remains the only Pinpoint localizer.
         // Physically point the turret straight forward before INIT.
-        turret.initForAuto(hardwareMap);
+        turret.initForAuto(hardwareMap); // Also saves turret encoder zero for TeleOp.
         turret.selectAudienceCell();
 
         telemetry.addLine("Autonomous Initialized");

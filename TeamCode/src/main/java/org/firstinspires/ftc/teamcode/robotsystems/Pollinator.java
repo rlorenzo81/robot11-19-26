@@ -18,8 +18,8 @@ public class Pollinator {
     }
 
     public void pollinatorDown(){
-        leftPollinator.setPosition(0.2);
-        rightPollinator.setPosition(0.8);
+        leftPollinator.setPosition(0.07);
+        rightPollinator.setPosition(0.93);
 
     }
 

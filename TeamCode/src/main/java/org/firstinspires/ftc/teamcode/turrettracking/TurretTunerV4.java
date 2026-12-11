@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.turrettracking;
 
 import com.pedropathing.math.Pose;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.pedro.AutoPoseStorage;
@@ -8,7 +9,7 @@ import org.firstinspires.ftc.teamcode.robotsystems.Flywheel2;
 import org.firstinspires.ftc.teamcode.robotsystems.Intake;
 import org.firstinspires.ftc.teamcode.robotsystems.MecanumDriveV4;
 import org.firstinspires.ftc.teamcode.robotsystems.Pollinator;
-
+//@Disabled
 @TeleOp(name = "Turret Tuner V4 - Hybrid Red")
 public class TurretTunerV4 extends OpMode {
 
@@ -20,13 +21,13 @@ public class TurretTunerV4 extends OpMode {
 
     private boolean turretReady = false;
     private Pose startingPose;
-    private boolean manualMode = false;
+    private boolean manualMode = true;//false
 
     // STARTING POSE SOURCE:
     // false = use the measured ending pose saved by autonomous.
     // true  = always use the manually entered test coordinates below.
     // Leave false for competitions; never silently guess where the robot starts.
-    private static final boolean USE_TEST_POSE = false;
+    private static final boolean USE_TEST_POSE = true;//falsa
 
     // MANUAL TEST STARTING POSITION (used only when USE_TEST_POSE is true).
     private static final double TEST_START_X = 57;
@@ -64,6 +65,7 @@ public class TurretTunerV4 extends OpMode {
                 turret.init(hardwareMap, startingPose, !USE_TEST_POSE);
                 turretReady = true;
                 turret.selectAudienceCell();
+                turret.setManualMode(manualMode);//Add
             }
         }
 

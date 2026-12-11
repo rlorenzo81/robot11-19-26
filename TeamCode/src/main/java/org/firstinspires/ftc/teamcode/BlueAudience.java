@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -25,9 +26,10 @@ import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.*;
 
 import com.pedropathing.paths.Path;
+@Disabled
 
-@Autonomous(name = "BlueBack")
-public class BlueBack extends OpMode {
+@Autonomous(name = "BlueAudience")
+public class BlueAudience extends OpMode {
 
     private Follower follower;
     Intake intake = new Intake();
@@ -39,12 +41,14 @@ public class BlueBack extends OpMode {
 
     // POSES - COORDENADAS
     // POSES - COORDENADAS
-    private final Pose startPose = poseFactory.of(82.7399, 9.5, 90);
-    private final Pose collectflowerpose = poseFactory.of(99.5, 31.5, 270);
-    private final Pose collectflowerinpose = poseFactory.of(99.5, 14, 270);//y was 16
+    private final Pose startPose = poseFactory.of(82.25, 7.5, 90);
+    private final Pose collectflowerpose = poseFactory.of(103, 38.5, 270);
+    private final Pose collectflowerinpose = poseFactory.of(103, 10, 270);//y was 16
     private final Pose controlpose = poseFactory.of(99.5, 60.5, 270);
     private final Pose scoreflowerpose = poseFactory.of(80.5, 9.5, 90);
-    private final Pose parkPose = poseFactory.of(124.5, 27.2322, 270);
+    private final Pose controltoparkpose = poseFactory.of(127, 0, 270);
+
+    private final Pose parkPose = poseFactory.of(135, 27.2322, 270);
 
     // PATHS
 
@@ -73,7 +77,7 @@ public class BlueBack extends OpMode {
     // }
 
     private Path park() {
-        return curve(scoreflowerpose,controlpose, parkPose)
+        return curve(scoreflowerpose,controlpose,controltoparkpose, parkPose)
                 .linear(scoreflowerpose, parkPose);
     }
 
@@ -93,7 +97,7 @@ public class BlueBack extends OpMode {
     private Command autoRoutine() {
         return sequential(
 
-                instant(() -> fly.setTargetRPM(2325)),
+                instant(() -> fly.setTargetRPM(2350)),
                 waitMs(10000), //3000
                 instant(() -> intake.intakeShoot()),
                 waitMs(1500),
@@ -104,7 +108,8 @@ public class BlueBack extends OpMode {
                 instant(() -> intake.intakeDontShoot()),
                 instant(() -> fly.setTargetRPM(2325)),
                 instant(() -> pollinator.pollinatorDown()),
-                followTimeout(scoreflowerinpath(), 1500),
+                followTimeout(scoreflowerinpath(), 2000),
+                waitMs(2000),
 
 
 

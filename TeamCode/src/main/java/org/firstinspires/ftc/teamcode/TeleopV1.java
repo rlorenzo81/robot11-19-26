@@ -1,6 +1,7 @@
 
 package org.firstinspires.ftc.teamcode;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -8,7 +9,7 @@ import org.firstinspires.ftc.teamcode.robotsystems.Flywheel2;
 import org.firstinspires.ftc.teamcode.robotsystems.Intake;
 import org.firstinspires.ftc.teamcode.robotsystems.MecanumDriveV4;
 import org.firstinspires.ftc.teamcode.robotsystems.Pollinator;
-
+@Disabled
 @TeleOp(name = "TeleopV1")
 public class TeleopV1 extends OpMode {
 

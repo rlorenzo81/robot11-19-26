@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -26,6 +27,7 @@ import static com.pedropathing.ivy.commands.Commands.*;
 
 import com.pedropathing.paths.Path;
 
+@Disabled
 @Autonomous(name = "RedV1")
 public class RedAuto1 extends OpMode {
 

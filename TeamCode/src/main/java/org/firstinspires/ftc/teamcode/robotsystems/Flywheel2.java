@@ -77,4 +77,6 @@ public class Flywheel2 {
     public void stopMotors() {
         shooter.setPower(0);
     }
+
 }
+

@@ -18,6 +18,7 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
+import org.firstinspires.ftc.teamcode.flywheel.Flywheel;
 import org.firstinspires.ftc.teamcode.pedro.AutoPoseStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robotsystems.Flywheel2;
@@ -31,7 +32,9 @@ RedAudienceTrackingV2 extends OpMode {
 
     private Follower follower;
     Intake intake = new Intake();
+  //  Flywheel fly = new Flywheel();
     Flywheel2 fly = new Flywheel2();
+
     Pollinator pollinator = new Pollinator();
 
     // ADDED: Hybrid turret tracker shares the autonomous Pedro pose.
@@ -40,22 +43,23 @@ RedAudienceTrackingV2 extends OpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     // POSES - COORDENADAS (UNCHANGED)
-    private final Pose startPose = poseFactory.of(57, 9.6004, 90); //was 56
-    private final Pose scorePose = poseFactory.of(63.3816, 12.8954, 180);//63.3816
-    private final Pose collectPose = poseFactory.of(28, 10, 180);
-    private final Pose collectPF = poseFactory.of(7.5, 9 , 180);
-    private final Pose controlPose = poseFactory.of(27, 72, 0);
-    private final Pose scoreAgainPose = poseFactory.of(48.0, 120, 318); //changed
+    private final Pose startPose = poseFactory.of(55, 7.5, 90); //was 56, 9.6004
+    private final Pose scorePose = poseFactory.of(61.3816, 12.8954, 180);//63.3816
+    private final Pose collectPose = poseFactory.of(26, 8, 185);
+    private final Pose collectPF = poseFactory.of(5.5, 8 , 185);
+    private final Pose controlPose = poseFactory.of(36, 90, 0); //was 27,90
+    private final Pose scoreAgainPose = poseFactory.of(54.0, 133, 280); //was 52,130,257 changed,
+    private final Pose controlPoseToFLower = poseFactory.of(25.0, 72, 180); //changed
+    private final Pose collectflowerpose = poseFactory.of(36.9636, 46.9191, 180);// X WAS 32
+    private final Pose collectflowerinpose = poseFactory.of(11.0779, 46.6927, 179.3789);//x was 15
 
-    private final Pose controlPoseToFLower = poseFactory.of(27.0, 72, 180); //changed
+    private final Pose outofflowercontrolpose = poseFactory.of(30, 46, 180);
+    private final Pose controlpose2 = poseFactory.of(25, 72, 180);
 
+    private final Pose scoreflowerpose = poseFactory.of(54, 133, 280); // was 52, 130, 257 changed
 
-    private final Pose collectflowerpose = poseFactory.of(38.9636, 46.9191, 180);// X WAS 32
-    private final Pose collectflowerinpose = poseFactory.of(15.0779, 46.6927, 179.3789);//x was 15
-    private final Pose scoreflowerpose = poseFactory.of(48, 120, 319); //changed
-
-    private final Pose controlpose2 = poseFactory.of(27, 72, 180);
-    private final Pose parkPose = poseFactory.of(19, 98, 180);
+    private final Pose controlposetopark = poseFactory.of(25, 48, 180);
+    private final Pose parkPose = poseFactory.of(17, 92, 180);
 
     // PATHS (UNCHANGED)
     private Path startToScore() {
@@ -67,13 +71,13 @@ RedAudienceTrackingV2 extends OpMode {
                 .linear(scorePose, collectPose);
     }
     //private Path collectFP() {
-     //   return line(collectPose, collectPF)
-               // .linear(collectPose, collectPF)
-               // .with(
-              //          Constants.foresightConfig.maxDecelerationScale.at(0.1),
-              //         Constants.foresightConfig.brakeAggression.at(0.8)
-             //   );
-   // }
+    //   return line(collectPose, collectPF)
+    // .linear(collectPose, collectPF)
+    // .with(
+    //          Constants.foresightConfig.maxDecelerationScale.at(0.1),
+    //         Constants.foresightConfig.brakeAggression.at(0.8)
+    //   );
+    // }
     private Path collectFP2() {
         return line(collectPose, collectPF)
                 .linear(collectPose, collectPF)
@@ -98,11 +102,11 @@ RedAudienceTrackingV2 extends OpMode {
                         Constants.foresightConfig.brakeAggression.at(0.8));
     }
     private Path scoreflowerpath() {
-        return curve(collectflowerinpose,controlpose2, scoreflowerpose)
+        return curve(collectflowerinpose,outofflowercontrolpose,controlpose2, scoreflowerpose)
                 .linear(collectflowerinpose, scoreflowerpose);
     }
     private Path park() {
-        return line(scoreflowerpose, parkPose)
+        return curve(scoreflowerpose,controlposetopark, parkPose)
                 .linear(scoreflowerpose, parkPose);
     }
 
@@ -128,7 +132,7 @@ RedAudienceTrackingV2 extends OpMode {
                 // Ir al primer SCORE
                 followTimeout(startToScore(), 1000),
                 instant(() -> intake.intakeDontShoot()),
-                instant(() -> fly.setTargetRPM(2500)),
+                instant(() -> fly.setTargetRPM(2300)),
 
 
                 // Ir a COLLECT
@@ -140,7 +144,7 @@ RedAudienceTrackingV2 extends OpMode {
                 instant(() -> turret.selectFarCell()),
 
                 // Regresar al segundo SCORE
-                instant(() -> fly.setTargetRPM(2500)),
+                instant(() -> fly.setTargetRPM(2350)),
 
               //  follow(follower, scoreAgainPath()),
                 followTimeout(scoreAgainPath(), 6000),
@@ -148,23 +152,26 @@ RedAudienceTrackingV2 extends OpMode {
                 // waitMs(2000),
                 waitMs(1250),
                 instant(() -> intake.intakeShoot()),
-                waitMs(1250),
+                waitMs(2000),
 
                 followTimeout(flowerPath(), 1000),
                 instant(() -> pollinator.pollinatorDown()),
                 instant(() -> intake.intakeDontShoot()),
 
                 followTimeout(flowerinPath(), 1000),
-                waitMs(2000),
-                instant(() -> fly.setTargetRPM(2500)),
+                waitMs(1500),
+                instant(() -> fly.setTargetRPM(2350)),
+                waitMs(500),
+
 
                // follow(follower, scoreflowerpath()),
-                followTimeout(scoreflowerpath(), 1000),
-                waitMs(1250),
+                followTimeout(scoreflowerpath(), 3000),
+                instant(() -> pollinator.pollinatorUp()),
+                waitMs(2050),
                 instant(() -> intake.intakeShoot()),
-                waitMs(1310),
+                waitMs(2000),
 
-               instant(() -> pollinator.pollinatorUp()),
+
 
               //  instant(() -> intake.intakeShoot()),
 
@@ -215,7 +222,7 @@ RedAudienceTrackingV2 extends OpMode {
     // =========================
     @Override
     public void loop() {
-
+       //fly.update();
         //fly.setTargetRPM(2325);//was2450
 
         follower.update();

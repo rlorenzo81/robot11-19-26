@@ -13,8 +13,8 @@ public class Pollinator {
         leftPollinator= hwMap.get(Servo.class, "lp");
         rightPollinator= hwMap.get(Servo.class, "rp");
 
-      leftPollinator.setPosition(0.6);
-      rightPollinator.setPosition(0.4);
+      leftPollinator.setPosition(0.7);
+      rightPollinator.setPosition(0.3);
     }
 
     public void pollinatorDown(){

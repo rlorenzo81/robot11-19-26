@@ -30,6 +30,7 @@ import static java.lang.invoke.MethodHandles.constant;
 
 import com.pedropathing.paths.Path;
 
+@Disabled
 
 @Autonomous(name = "Example Auto")
 public class ExampleAuto extends OpMode {

@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -25,7 +26,7 @@ import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.*;
 
 import com.pedropathing.paths.Path;
-
+@Disabled
 @Autonomous(name = "RedBack")
 public class RedBack extends OpMode {
 
@@ -39,13 +40,14 @@ public class RedBack extends OpMode {
 
     // POSES - COORDENADAS
     private final Pose startPose = poseFactory.of(61, 132, 270);
-    private final Pose collectflowerpose = poseFactory.of(44, 110, 90);
+    private final Pose collectflowerpose = poseFactory.of(44, 102, 90);
     private final Pose collectflowerinpose = poseFactory.of(44, 128, 90);//123
 
     private final Pose controlpose = poseFactory.of(42, 81, 90);
     private final Pose scoreflowerpose = poseFactory.of(61, 132, 270);
+    private final Pose controlposetoparkpose = poseFactory.of(17, 140, 90);
 
-    private final Pose parkPose = poseFactory.of(17, 110.2678, 270);
+    private final Pose parkPose = poseFactory.of(17, 114.2678, 180);
 
     // PATHS
 
@@ -74,7 +76,7 @@ public class RedBack extends OpMode {
     // }
 
     private Path park() {
-        return curve(scoreflowerpose,controlpose, parkPose)
+        return curve(scoreflowerpose,controlpose,controlposetoparkpose, parkPose)
                 .linear(scoreflowerpose, parkPose);
     }
 
@@ -105,7 +107,7 @@ public class RedBack extends OpMode {
                 instant(() -> intake.intakeDontShoot()),
                 instant(() -> fly.setTargetRPM(2325)),
                 instant(() -> pollinator.pollinatorDown()),
-                followTimeout(scoreflowerinpath(), 1500),
+                followTimeout(scoreflowerinpath(), 2500),
 
 
 

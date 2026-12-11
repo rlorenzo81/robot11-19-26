@@ -19,12 +19,12 @@ public class TurretTrackerV4 {
 
     // Calibrated field coordinates and turret offsets from your V4.
     // Distances in Pedro field INCHES, not millimeters.
-    private static final double RED_AUDIENCE_X = 60.75;
-    private static final double RED_AUDIENCE_Y = 52;
+    private static final double RED_AUDIENCE_X = 58.5;// was 60.75
+    private static final double RED_AUDIENCE_Y = 52; //was 52
 
     // RED FAR CELL
-    private static final double RED_FAR_X = 60.75;
-    private static final double RED_FAR_Y = 89.5;
+    private static final double RED_FAR_X = 58.5;//was 60.75
+    private static final double RED_FAR_Y = 91.875;
     private static final double TURRET_FORWARD =
             -0.5;
 
@@ -35,7 +35,8 @@ public class TurretTrackerV4 {
     // Camera must face straight ahead along the turret's zero direction.
     // Audience uses tags 34-37; Far uses tags 30-33.
     // Any visible tag can estimate CELL center using measured horizontal offsets.
-    public static boolean ENABLE_VISION_CORRECTION = true;
+    public static boolean ENABLE_VISION_CORRECTION = true
+            ;//true
     private static final String LIMELIGHT_NAME = "limelight"; // Change if needed.
     private static final int RED_PIPELINE = 1;
     private static final long MAX_FRAME_AGE_MS = 150;
@@ -45,12 +46,12 @@ public class TurretTrackerV4 {
     private static final double MAX_PAIR_DISAGREEMENT_DEG = 10.0;
 
     // Preserve V3's mechanical limits and starting gains.
-    private static final int MAX_TURRET_TICKS = 350;
-    private static final double TICKS_PER_DEGREE = 385.0 / 90.0;
+    private static final int MAX_TURRET_TICKS = 350;//350
+    private static final double TICKS_PER_DEGREE = 385.0/90.0;// 385.0/90
     private static final double MAX_POWER = 0.60;
     private static final double MOTOR_SIGN = 1.0; // Same convention as V3.
     private static final double POSITION_TOLERANCE_DEG = 0.5;
-    private static final double MANUAL_POWER = 0.18;
+    private static final double MANUAL_POWER = 0.40;//.40
 
     private double kP = 0.04;
     private double kFF = -0.003;

@@ -193,8 +193,8 @@ public class RedTeleopTrackingV5 extends OpMode {
         else if (gamepad1.y) pollinator.pollinatorUp();
 
         // Flywheel, unchanged.
-        if (gamepad2.dpad_up) fly.setTargetRPM(2325);
-        else if (gamepad2.dpad_down) fly.setTargetRPM(2500);
+        if (gamepad2.dpad_up) fly.setTargetRPM(2350);//2325
+        else if (gamepad2.dpad_down) fly.setTargetRPM(2600);//2500
         else if (gamepad2.y) fly.setTargetRPM(0);
 
         // Intake, unchanged.

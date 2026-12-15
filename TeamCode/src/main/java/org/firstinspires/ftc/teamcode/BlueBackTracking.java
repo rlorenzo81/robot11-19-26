@@ -183,17 +183,18 @@ public class BlueBackTracking extends OpMode {
         return sequential(
 
                 instant(() -> turret.selectFarCell()),
+                instant(() -> pollinator.pollinatorUp()),
                 // FIRST SHOOTING SEQUENCE
-                instant(() -> fly.setTargetRPM(2325)),
+                instant(() -> fly.setTargetRPM(2500)),
                 waitMs(2500),
 
                 instant(() -> intake.intakeShoot()),
-                waitMs(1500),
+                waitMs(2500),
 
                 followTimeout(startToScore(), 1000),
 
                 instant(() -> intake.intakeDontShoot()),
-                instant(() -> fly.setTargetRPM(2300)),
+                instant(() -> fly.setTargetRPM(2500)),
 
 
                 // FIRST COLLECTION SEQUENCE
@@ -208,7 +209,7 @@ public class BlueBackTracking extends OpMode {
 
 
                 // SECOND SHOOTING SEQUENCE
-                instant(() -> fly.setTargetRPM(2350)),
+                instant(() -> fly.setTargetRPM(2500)),
 
                 followTimeout(scoreAgainPath(), 6000),
 

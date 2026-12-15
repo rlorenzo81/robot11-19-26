@@ -123,7 +123,7 @@ RedAudienceTrackingV2 extends OpMode {
     // AUTONOMOUS ROUTINE (UNCHANGED)
     private Command autoRoutine() {
         return sequential(
-
+                instant(() -> pollinator.pollinatorUp()),
                 instant(() -> fly.setTargetRPM(2325)),
                 waitMs(2500), //3000
                 instant(() -> intake.intakeShoot()),

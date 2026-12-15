@@ -101,7 +101,7 @@ public class BlueAudienceV2 extends OpMode {
 
     private Command autoRoutine() {
         return sequential(
-
+                instant(() -> pollinator.pollinatorUp()),
                 instant(() -> fly.setTargetRPM(2325)),
                 waitMs(10000), //3000
                 instant(() -> intake.intakeShoot()),

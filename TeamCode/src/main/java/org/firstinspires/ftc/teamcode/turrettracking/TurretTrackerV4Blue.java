@@ -47,13 +47,13 @@ public class TurretTrackerV4Blue {
 
     // Preserve V3's mechanical limits and starting gains.
     private static final int MAX_TURRET_TICKS = 350;
-    private static final double TICKS_PER_DEGREE = 430.0 / 90.0; //was 385
+    private static final double TICKS_PER_DEGREE = 403.0 / 90.0; //was 385
     private static final double MAX_POWER = 0.60;
     private static final double MOTOR_SIGN = 1.0; // Same convention as V3.
     private static final double POSITION_TOLERANCE_DEG = 0.5;
     private static final double MANUAL_POWER = 0.40;
 
-    private double kP = 0.04;
+    private double kP = 0.04; //was 0.04
     private double kFF = -0.003;
 
     public enum BlueCell { AUDIENCE, FAR }

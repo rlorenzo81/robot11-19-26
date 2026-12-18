@@ -124,7 +124,7 @@ RedAudienceTrackingV2 extends OpMode {
     private Command autoRoutine() {
         return sequential(
                 instant(() -> pollinator.pollinatorUp()),
-                instant(() -> fly.setTargetRPM(2450)),//2500
+                instant(() -> fly.setTargetRPM(2400)),//2500
                 waitMs(2500), //3000
                 instant(() -> intake.intakeShoot()),
                 waitMs(1500),
@@ -132,7 +132,7 @@ RedAudienceTrackingV2 extends OpMode {
                 // Ir al primer SCORE
                 followTimeout(startToScore(), 1000),
                 instant(() -> intake.intakeDontShoot()),
-                instant(() -> fly.setTargetRPM(2300)),
+                instant(() -> fly.setTargetRPM(2400)),
 
 
                 // Ir a COLLECT
@@ -144,7 +144,7 @@ RedAudienceTrackingV2 extends OpMode {
                 instant(() -> turret.selectFarCell()),
 
                 // Regresar al segundo SCORE
-                instant(() -> fly.setTargetRPM(2350)),
+                instant(() -> fly.setTargetRPM(2400)),
 
               //  follow(follower, scoreAgainPath()),
                 followTimeout(scoreAgainPath(), 6000),
@@ -160,7 +160,7 @@ RedAudienceTrackingV2 extends OpMode {
 
                 followTimeout(flowerinPath(), 1000),
                 waitMs(1500),
-                instant(() -> fly.setTargetRPM(2350)),
+                instant(() -> fly.setTargetRPM(2400)),
                 waitMs(500),
 
 

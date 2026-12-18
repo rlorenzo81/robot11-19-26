@@ -47,7 +47,7 @@ public class TurretTrackerV4 {
 
     // Preserve V3's mechanical limits and starting gains.
     private static final int MAX_TURRET_TICKS = 350;//350
-    private static final double TICKS_PER_DEGREE = 403.0/90.0;// 385.0/90
+    private static final double TICKS_PER_DEGREE = 385.0/90.0;// 385.0/90
 
 
     private static final double MAX_POWER = 0.60;

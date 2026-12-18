@@ -102,7 +102,7 @@ public class BlueAudienceV2 extends OpMode {
     private Command autoRoutine() {
         return sequential(
                 instant(() -> pollinator.pollinatorUp()),
-                instant(() -> fly.setTargetRPM(2450)),
+                instant(() -> fly.setTargetRPM(2400)),
                 waitMs(10000), //3000
                 instant(() -> intake.intakeShoot()),
                 waitMs(1500),
@@ -111,7 +111,7 @@ public class BlueAudienceV2 extends OpMode {
                 followTimeout(startToScore(), 5000),
 
                 instant(() -> intake.intakeDontShoot()),
-                instant(() -> fly.setTargetRPM(2450)),
+                instant(() -> fly.setTargetRPM(2400)),
                 instant(() -> pollinator.pollinatorDown()),
                 followTimeout(scoreflowerinpath(), 2000),
                 waitMs(2000),

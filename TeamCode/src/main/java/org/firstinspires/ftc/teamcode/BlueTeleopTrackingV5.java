@@ -176,7 +176,7 @@ public class BlueTeleopTrackingV5 extends OpMode {
         else if (gamepad1.y) pollinator.pollinatorUp();
 
         // Flywheel, unchanged.
-        if (gamepad2.dpad_up) fly.setTargetRPM(2325);
+        if (gamepad2.dpad_up) fly.setTargetRPM(2450);
         else if (gamepad2.dpad_down) fly.setTargetRPM(2500);
         else if (gamepad2.y) fly.setTargetRPM(0);
 

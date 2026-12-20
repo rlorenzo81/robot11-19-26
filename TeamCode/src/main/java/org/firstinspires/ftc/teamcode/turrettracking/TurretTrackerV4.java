@@ -35,8 +35,7 @@ public class TurretTrackerV4 {
     // Camera must face straight ahead along the turret's zero direction.
     // Audience uses tags 34-37; Far uses tags 30-33.
     // Any visible tag can estimate CELL center using measured horizontal offsets.
-    public static boolean ENABLE_VISION_CORRECTION = true
-            ;//true
+    public static boolean ENABLE_VISION_CORRECTION = false;//true
     private static final String LIMELIGHT_NAME = "limelight"; // Change if needed.
     private static final int RED_PIPELINE = 1;
     private static final long MAX_FRAME_AGE_MS = 150;

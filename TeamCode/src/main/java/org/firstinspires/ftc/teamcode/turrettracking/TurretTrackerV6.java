@@ -36,7 +36,7 @@ public class TurretTrackerV6 {
     // of the CELL as the shooting position becomes more oblique.
     // Use a negative value if testing shows the correction goes the wrong way.
     // Adjust this one number in Android Studio; no tuner changes are required.
-    private static final double APPROACH_CORRECTION = 0.05;
+    private static final double APPROACH_CORRECTION = 0.04;
 
     // Vision correction enabled; verify camera angle/sign during testing.
     // Camera must face straight ahead along the turret's zero direction.

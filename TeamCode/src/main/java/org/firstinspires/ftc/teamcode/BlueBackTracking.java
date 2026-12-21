@@ -86,7 +86,7 @@ public class BlueBackTracking extends OpMode {
             poseFactory.of(119, 96, 0);
 
     private final Pose parkPose =
-            poseFactory.of(127, 52, 0);
+            poseFactory.of(127, 44, 180);//52
 
 
     // ========================================

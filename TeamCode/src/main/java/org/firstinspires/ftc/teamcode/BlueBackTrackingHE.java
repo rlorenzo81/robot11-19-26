@@ -33,9 +33,9 @@ import org.firstinspires.ftc.teamcode.turrettracking.TurretTrackerV4Blue;
 public class BlueBackTrackingHE extends OpMode {
 
     private Follower follower;
-
     Intake intake = new Intake();
-    Flywheel3 fly = new Flywheel3();
+    Flywheel2 fly
+            = new Flywheel2();
     Pollinator pollinator = new Pollinator();
 
     // BLUE HYBRID TURRET TRACKER
@@ -345,7 +345,6 @@ private Path flowerupPath(){
     @Override
     public void loop() {
 
-        fly.update();
         // Update Pedro Pathing and Pinpoint.
         follower.update();
 

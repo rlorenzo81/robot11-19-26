@@ -19,11 +19,11 @@ public class TurretTrackerV4 {
 
     // Calibrated field coordinates and turret offsets from your V4.
     // Distances in Pedro field INCHES, not millimeters.
-    private static final double RED_AUDIENCE_X = 58.5;// was 60.75
+    private static final double RED_AUDIENCE_X = 58.5;// was 60.75  58.5
     private static final double RED_AUDIENCE_Y = 52; //was 52
 
     // RED FAR CELL
-    private static final double RED_FAR_X = 58.5;//was 60.75
+    private static final double RED_FAR_X = 58.5;//was 60.75  58.5
     private static final double RED_FAR_Y = 91.875;
     private static final double TURRET_FORWARD =
             -0.5;

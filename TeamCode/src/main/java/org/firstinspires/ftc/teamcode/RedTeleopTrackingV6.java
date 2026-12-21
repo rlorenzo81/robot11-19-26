@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.robotsystems.Flywheel2;
 import org.firstinspires.ftc.teamcode.robotsystems.Intake;
 import org.firstinspires.ftc.teamcode.robotsystems.MecanumDriveV4;
 import org.firstinspires.ftc.teamcode.robotsystems.Pollinator;
-import org.firstinspires.ftc.teamcode.turrettracking.TurretTrackerV5;
+import org.firstinspires.ftc.teamcode.turrettracking.TurretTrackerV6;
 import org.firstinspires.ftc.teamcode.turrettracking.TurretZeroStorage;
 
 @TeleOp(name = "RedTeleopTrackingV6")
@@ -22,7 +22,7 @@ public class RedTeleopTrackingV6 extends OpMode {
     private final Pollinator pollinator = new Pollinator();
     private final Intake intake = new Intake();
     private final Flywheel2 fly = new Flywheel2();
-    private final TurretTrackerV5 turret = new TurretTrackerV5();
+    private final TurretTrackerV6 turret = new TurretTrackerV6();
 
     // True when the Pinpoint/Limelight tracker has a valid starting pose AND zero.
     private boolean turretReady = false;
@@ -37,8 +37,8 @@ public class RedTeleopTrackingV6 extends OpMode {
     private boolean manualZeroKnown = false;
     private double manualMotorPower = 0.0;
 
-    // Fallback uses its own manual power and the same travel limit as V5.
-    // Fallback uses 0.18 power. V5 uses 0.40 when the tracker is ready.
+    // Preserve the existing fallback manual power and match the tracker travel limit.
+    // When initialized, TurretTrackerV6 uses its own manual power setting.
     private static final double MANUAL_POWER = 0.18;
     private static final int MAX_TURRET_TICKS = 350;
 
@@ -209,7 +209,7 @@ public class RedTeleopTrackingV6 extends OpMode {
             if (turretReady) {
                 manualMode = !manualMode;
                 turret.setManualMode(manualMode);
-                manualMode = turret.getMode() == TurretTrackerV5.Mode.MANUAL;
+                manualMode = turret.getMode() == TurretTrackerV6.Mode.MANUAL;
                 if (manualMode) captureHoldPosition();
             } else {
                 manualMode = true;
@@ -231,7 +231,7 @@ public class RedTeleopTrackingV6 extends OpMode {
             if (gamepad1.xWasPressed()) turret.selectAudienceCell();
             if (gamepad1.bWasPressed()) turret.selectFarCell();
 
-            // Existing V5 controls motor power and encoder limits in both modes.
+            // V6 tracker controls motor power and encoder limits in both modes.
             turret.update(manualMode ? manualInput : 0.0);
 
             // In automatic mode, the tracker remains the sole motor controller.
@@ -248,7 +248,7 @@ public class RedTeleopTrackingV6 extends OpMode {
                 }
             }
 
-            telemetry.addLine("===== TELEOP V6 | TRACKER V5 =====");
+            telemetry.addLine("===== V6 TRACKING =====");
             telemetry.addData("Mode", turret.getMode());
             if (manualMode) {
                 telemetry.addData("Hold target ticks", holdTargetTicks - holdCenterTicks);
@@ -267,7 +267,7 @@ public class RedTeleopTrackingV6 extends OpMode {
             telemetry.addData("At limit", turret.isAtLimit());
             telemetry.addLine("===== VISION =====");
             telemetry.addData("Camera configured", turret.isCameraAvailable());
-            telemetry.addData("Vision correction enabled", TurretTrackerV5.ENABLE_VISION_CORRECTION);
+            telemetry.addData("Vision correction enabled", TurretTrackerV6.ENABLE_VISION_CORRECTION);
             telemetry.addData("Matched selected Red tags", turret.hasMatchedTags());
             telemetry.addData("Camera center tx", "%.2f", turret.getCameraTx());
             telemetry.addData("Vision bias", "%.2f", turret.getVisionBiasDeg());
@@ -326,4 +326,3 @@ public class RedTeleopTrackingV6 extends OpMode {
         }
     }
 }
-

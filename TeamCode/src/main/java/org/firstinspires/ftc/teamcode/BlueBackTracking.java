@@ -181,7 +181,7 @@ public class BlueBackTracking extends OpMode {
 
     private Command autoRoutine() {
         return sequential(
-
+                instant(() -> pollinator.pollinatorUp()),
                 instant(() -> turret.selectFarCell()),
                 instant(() -> pollinator.pollinatorUp()),
                 // FIRST SHOOTING SEQUENCE

@@ -95,6 +95,7 @@ public class RedBack extends OpMode {
 
     private Command autoRoutine() {
         return sequential(
+                instant(() -> pollinator.pollinatorUp()),
 
                 instant(() -> fly.setTargetRPM(2325)),
                 waitMs(10000), //3000

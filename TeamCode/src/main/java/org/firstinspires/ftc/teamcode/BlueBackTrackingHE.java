@@ -28,14 +28,13 @@ import org.firstinspires.ftc.teamcode.robotsystems.Pollinator;
 import org.firstinspires.ftc.teamcode.turrettracking.TurretTrackerV4Blue;
 //import com.acmerobotics.dashboard.config.Config;
 
-@Disabled
+
 @Autonomous(name = "BlueBackTrackingHE")
 public class BlueBackTrackingHE extends OpMode {
 
     private Follower follower;
     Intake intake = new Intake();
-    Flywheel2 fly
-            = new Flywheel2();
+    Flywheel2 fly = new Flywheel2();
     Pollinator pollinator = new Pollinator();
 
     // BLUE HYBRID TURRET TRACKER
@@ -50,46 +49,21 @@ public class BlueBackTrackingHE extends OpMode {
     // REFLECTED ACROSS Y AND THEN X
     // ========================================
 
-    private final Pose startPose =
-            poseFactory.of(82, 135, 270);
-
-    private final Pose scorePose =
-            poseFactory.of(82.6184, 131.1046, 0);
-
-    private final Pose collectPose =
-            poseFactory.of(118, 134, 5);
-
-    private final Pose collectPF =
-            poseFactory.of(139.5, 135, 2);
-
-    private final Pose controlPose =
-            poseFactory.of(120, 120, 180);
-
-    private final Pose scoreAgainPose =
-            poseFactory.of(92, 14, 138);
- private final Pose flowerupPose = poseFactory.of(92,35,270);
+    private final Pose startPose = poseFactory.of(82, 135, 270);
+    private final Pose scorePose = poseFactory.of(82.6184, 131.1046, 0);
+    private final Pose collectPose = poseFactory.of(118, 134, 5);
+    private final Pose collectPF = poseFactory.of(139.5, 135, 2);
+    private final Pose controlPose = poseFactory.of(120, 120, 180);
+    private final Pose scoreAgainPose = poseFactory.of(92, 14, 138);
+    private final Pose flowerupPose = poseFactory.of(92,35,270);
     private final Pose flowerupinPose = poseFactory.of(92,24,270);
-
-    private final Pose controlPoseToFLower =
-            poseFactory.of(120, 72, 0);//72
-
-    private final Pose collectflowerpose =
-            poseFactory.of(107.0364, 97.0809, 0);
-
-    private final Pose collectflowerinpose =
-            poseFactory.of(130.9221, 97.3073, 359.3789);
-
-    private final Pose scoreflowerpose =
-            poseFactory.of(92, 14, 139);
-
-    private final Pose controlpose2 =
-            poseFactory.of(119, 72, 0);
-
-    private final Pose controlposetopark =
-            poseFactory.of(119, 96, 0);
-
-    private final Pose parkPose =
-            poseFactory.of(127, 52, 0);
+    private final Pose controlPoseToFLower = poseFactory.of(120, 72, 0);//72
+    private final Pose collectflowerpose = poseFactory.of(100.0364, 97.0809, 0);
+    private final Pose collectflowerinpose = poseFactory.of(133.9221, 98.3073, 359.3789);
+    private final Pose scoreflowerpose = poseFactory.of(92, 14, 139);
+    private final Pose controlpose2 = poseFactory.of(119, 72, 0);
+    private final Pose controlposetopark = poseFactory.of(119, 96, 0);
+    private final Pose parkPose = poseFactory.of(127, 52, 0);
 
 
     // ========================================
@@ -122,8 +96,7 @@ public class BlueBackTrackingHE extends OpMode {
     }
 
     private Path scoreAgainPath() {
-        return curve(
-                collectPF, controlPose, scoreAgainPose
+        return curve(collectPF, controlPose, scoreAgainPose
         ).linear(collectPF, scoreAgainPose);
     }
 private Path flowerupPath(){
@@ -142,11 +115,8 @@ private Path flowerupPath(){
 
     }
 
-
     private Path flowerPath() {
-        return curve(
-                scoreAgainPose,
-                controlPoseToFLower,
+        return curve(scoreAgainPose, controlPoseToFLower,
                 collectflowerpose
         ).linear(scoreAgainPose, collectflowerpose);
     }
@@ -173,9 +143,7 @@ private Path flowerupPath(){
 
     private Path park() {
         return curve(
-                scoreflowerpose,
-                controlposetopark,
-                parkPose
+                scoreflowerpose, controlposetopark, parkPose
         ).linear(scoreflowerpose, parkPose);
     }
 
@@ -201,7 +169,7 @@ private Path flowerupPath(){
 
                 instant(() -> turret.selectFarCell()),
                 // FIRST SHOOTING SEQUENCE
-                instant(() -> fly.setTargetRPM(2325)),
+                instant(() -> fly.setTargetRPM(2400)),
                 waitMs(2500),
 
                 instant(() -> intake.intakeShoot()),
@@ -210,7 +178,7 @@ private Path flowerupPath(){
                 followTimeout(startToScore(), 1000),
 
                 instant(() -> intake.intakeDontShoot()),
-                instant(() -> fly.setTargetRPM(2300)),
+                instant(() -> fly.setTargetRPM(2400)),
 
 
                 // FIRST COLLECTION SEQUENCE
@@ -225,7 +193,7 @@ private Path flowerupPath(){
 
 
                 // SECOND SHOOTING SEQUENCE
-                instant(() -> fly.setTargetRPM(2350)),
+                instant(() -> fly.setTargetRPM(2400)),
 
                 followTimeout(scoreAgainPath(), 6000),
                 waitMs(1250),
@@ -233,13 +201,16 @@ private Path flowerupPath(){
                 waitMs(2000),
 
                 followTimeout(flowerupPath(), 3000),
+                instant(() -> pollinator.pollinatorDown()),
 
                 followTimeout(flowerupinPath(), 3000),
                 waitMs(1500),
                 instant(() -> fly.setTargetRPM(2350)),
                 waitMs(500),
 
-                followTimeout(scoreAgainPath(), 6000),
+                followTimeout(scoreflowerupPath(), 6000),
+
+                //followTimeout(scoreAgainPath(), 6000),
 
                 instant(() -> pollinator.pollinatorUp()),
                 waitMs(1250),
@@ -257,7 +228,7 @@ private Path flowerupPath(){
 
                 waitMs(1500),
 
-                instant(() -> fly.setTargetRPM(2350)),
+                instant(() -> fly.setTargetRPM(2400)),
 
                 waitMs(500),
 
